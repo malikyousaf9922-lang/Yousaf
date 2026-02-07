@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            font-size: 2.5em;
+            color: #ff8c42;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+        .emoji-group {
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Click Me Button with Heart and Heartbeat */
+        .click-button {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            position: relative;
+            z-index: 100;
+        }
+
+        .heart-icon {
+            width: 60px;
+            height: 60px;
+            background: #ff69b4;
+            position: relative;
+            transform: rotate(-45deg);
+            animation: heartbeat 1.5s infinite;
+        }
+
+        .heart-icon::before,
+        .heart-icon::after {
+            content: "";
+            width: 60px;
+            height: 60px;
+            background: #ff69b4;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .heart-icon::before {
+            top: -30px;
+            left: 0;
+        }
+
+        .heart-icon::after {
+            top: 0;
+            left: 30px;
+        }
+
+        .heartbeat-line {
+            width: 100px;
+            height: 3px;
+            background: #ff69b4;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .heartbeat-line::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                transparent 20%,
+                #ff1493 25%,
+                transparent 30%,
+                transparent 40%,
+                #ff1493 45%,
+                transparent 50%,
+                transparent 100%
+            );
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: rotate(-45deg) scale(1); }
+            10% { transform: rotate(-45deg) scale(1.1); }
+            20% { transform: rotate(-45deg) scale(1); }
+            30% { transform: rotate(-45deg) scale(1.1); }
+            40% { transform: rotate(-45deg) scale(1); }
+        }
+
+        @keyframes pulse {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .button-text {
+            font-size: 1.5em;
+            color: #fff;
+        }
+
+        /* Heart dropping animation */
+        .dropping-heart {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: #ff69b4;
+            transform: rotate(-45deg);
+            z-index: 50;
+            display: none;
+        }
+
+        .dropping-heart::before,
+        .dropping-heart::after {
+            content: "";
+            width: 60px;
+            height: 60px;
+            background: #ff69b4;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .dropping-heart::before {
+            top: -30px;
+            left: 0;
+        }
+
+        .dropping-heart::after {
+            top: 0;
+            left: 30px;
+        }
+
+        .drop-animation {
+            animation: dropHeart 1.5s ease-in forwards;
+        }
+
+        @keyframes dropHeart {
+            0% {
+                top: 50%;
+                transform: translateX(-50%) rotate(-45deg) scale(1);
+            }
+            50% {
+                transform: translateX(-50%) rotate(-45deg) scale(0.8);
+            }
+            100% {
+                top: 85%;
+                transform: translateX(-50%) rotate(-45deg) scale(0.3);
+                opacity: 0;
+            }
+        }
+
+        /* Tree container */
+        .tree-container {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            display: none;
+            transition: transform 1s ease;
+        }
+
+        .tree-container.show {
+            display: block;
+        }
+
+        .tree-container.shift-right {
+            transform: translateX(150px);
+        }
+
+        /* Trunk */
+        .trunk {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 0;
+            background: linear-gradient(to bottom, #ffc4d6, #ffb3c9);
+            border-radius: 30px 30px 0 0;
+            z-index: 1;
+        }
+
+        .trunk.grow {
+            animation: growTrunk 1s ease-out forwards;
+        }
+
+        @keyframes growTrunk {
+            to {
+                height: 250px;
+            }
+        }
+
+        /* Branches */
+        .branches {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .branch {
+            position: absolute;
+            background: #ffb3c9;
+            transform-origin: bottom center;
+            opacity: 0;
+        }
+
+        .branch.grow {
+            animation: growBranch 0.5s ease-out forwards;
+        }
+
+        @keyframes growBranch {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Heart-shaped leaves */
+        .leaves {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .leaf {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50% 50% 0 50%;
+            opacity: 0;
+            transform-origin: center;
+        }
+
+        .leaf.show {
+            animation: leafAppear 0.5s forwards;
+        }
+
+        @keyframes leafAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            50% {
+                transform: scale(1.2) rotate(180deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(360deg);
+            }
+        }
+
+        /* Messages */
+        .messages {
+            position: absolute;
+            left: 60px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.3em;
+            line-height: 1.8;
+            z-index: 10;
+            opacity: 0;
+        }
+
+        .messages.show {
+            animation: fadeIn 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .message-line {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+
+        .message-line.show {
+            animation: messageSlide 0.6s forwards;
+        }
+
+        @keyframes messageSlide {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            font-size: 2em;
+            color: #ccc;
+            font-weight: 300;
+        }
+
+        .ground-line {
+            position: absolute;
+            bottom: 150px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #333;
+            display: none;
+        }
+
+        .ground-line.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                font-size: 1.8em;
+                padding: 15px;
+            }
+            
+            .tree-container {
+                width: 400px;
+                height: 400px;
+            }
+
+            .tree-container.shift-right {
+                transform: translateX(80px);
+            }
+            
+            .trunk {
+                width: 40px;
+            }
+            
+            .leaf {
+                width: 30px;
+                height: 30px;
+            }
+            
+            .messages {
+                font-size: 1em;
+                left: 30px;
+            }
+            
+            .footer {
+                font-size: 1.5em;
+                padding: 20px;
+            }
+
+            .heart-icon {
+                width: 50px;
+                height: 50px;
+            }
+
+            .heart-icon::before,
+            .heart-icon::after {
+                width: 50px;
+                height: 50px;
+            }
+
+            .heart-icon::before {
+                top: -25px;
+            }
+
+            .heart-icon::after {
+                left: 25px;
+            }
+
+            .button-text {
+                font-size: 1.2em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                font-size: 1.4em;
+            }
+            
+            .tree-container {
+                width: 300px;
+                height: 300px;
+            }
+
+            .tree-container.shift-right {
+                transform: translateX(50px);
+            }
+            
+            .trunk {
+                width: 30px;
+            }
+            
+            .leaf {
+                width: 25px;
+                height: 25px;
+            }
+            
+            .messages {
+                font-size: 0.85em;
+                left: 20px;
+            }
+            
+            .footer {
+                font-size: 1.2em;
+            }
+
+            .heart-icon {
+                width: 40px;
+                height: 40px;
+            }
+
+            .heart-icon::before,
+            .heart-icon::after {
+                width: 40px;
+                height: 40px;
+            }
+
+            .heart-icon::before {
+                top: -20px;
+            }
+
+            .heart-icon::after {
+                left: 20px;
+            }
+
+            .button-text {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        Pov: it's her birthday
+        <span class="emoji-group">💖 🥳</span>
+    </div>
+
+    <div class="container">
+        <!-- Click Me Button -->
+        <div class="click-button" id="clickButton">
+            <div class="heart-icon"></div>
+            <div class="heartbeat-line"></div>
+            <div class="button-text">Click Me !<br>Birthday Queen !</div>
+        </div>
+
+        <!-- Dropping Heart -->
+        <div class="dropping-heart" id="droppingHeart"></div>
+
+        <!-- Ground Line -->
+        <div class="ground-line" id="groundLine"></div>
+
+        <!-- Messages -->
+        <div class="messages" id="messages"></div>
+        
+        <!-- Tree Container -->
+        <div class="tree-container" id="treeContainer">
+            <div class="trunk" id="trunk"></div>
+            <div class="branches" id="branches"></div>
+            <div class="leaves" id="leaves"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        making sure she feels special 💕
+    </div>
+
+    <script>
+        const colors = [
+            '#ff69b4', '#ff1493', '#ff6eb4', '#ffb3d9',
+            '#ffd700', '#ffec8b', '#ffe4b5',
+            '#ff8c00', '#ffa500', '#ffb347',
+            '#ff69b4', '#ff85c1', '#ffa0d2',
+            '#ff1493', '#ff69b4', '#ffb3d9'
+        ];
+
+        const messages = [
+            { text: "Hey you 💕", delay: 500 },
+            { text: "Happy Birthday 🎂", delay: 1000 },
+            { text: "May God bless you 🙏", delay: 1500 },
+            { text: "And give u many happiness 💕", delay: 2000 },
+            { text: "Just saying... you're pretty", delay: 2500 },
+            { text: "awesome 😊", delay: 2800 },
+            { text: "Sending good vibes and maybe a", delay: 3300 },
+            { text: "wink 😉", delay: 3600 },
+            { text: "Hope u have a great day 🌟", delay: 4100 }
+        ];
+
+        const clickButton = document.getElementById('clickButton');
+        const droppingHeart = document.getElementById('droppingHeart');
+        const treeContainer = document.getElementById('treeContainer');
+        const trunk = document.getElementById('trunk');
+        const groundLine = document.getElementById('groundLine');
+        const messagesContainer = document.getElementById('messages');
+
+        clickButton.addEventListener('click', startAnimation);
+
+        function startAnimation() {
+            // Hide button
+            clickButton.style.display = 'none';
+
+            // Show and drop heart
+            droppingHeart.style.display = 'block';
+            droppingHeart.style.left = '50%';
+            droppingHeart.classList.add('drop-animation');
+
+            // After heart drops, show ground line and grow tree
+            setTimeout(() => {
+                groundLine.classList.add('show');
+                treeContainer.classList.add('show');
+                trunk.classList.add('grow');
+                
+                // Grow branches after trunk
+                setTimeout(() => {
+                    growBranches();
+                    
+                    // Add leaves after branches
+                    setTimeout(() => {
+                        createHeartShapedLeaves();
+                        
+                        // Shift tree and show messages
+                        setTimeout(() => {
+                            treeContainer.classList.add('shift-right');
+                            messagesContainer.classList.add('show');
+                            displayMessages();
+                        }, 2000);
+                    }, 1000);
+                }, 1000);
+            }, 1500);
+        }
+
+        function growBranches() {
+            const branchesContainer = document.getElementById('branches');
+            
+            // Main branches structure
+            const branchData = [
+                // Left side branches
+                { left: '280px', bottom: '200px', width: '80px', height: '4px', rotation: '-45deg' },
+                { left: '250px', bottom: '240px', width: '70px', height: '3px', rotation: '-40deg' },
+                { left: '230px', bottom: '280px', width: '60px', height: '3px', rotation: '-35deg' },
+                { left: '220px', bottom: '320px', width: '50px', height: '3px', rotation: '-30deg' },
+                
+                // Right side branches
+                { left: '320px', bottom: '200px', width: '80px', height: '4px', rotation: '45deg' },
+                { left: '340px', bottom: '240px', width: '70px', height: '3px', rotation: '40deg' },
+                { left: '360px', bottom: '280px', width: '60px', height: '3px', rotation: '35deg' },
+                { left: '370px', bottom: '320px', width: '50px', height: '3px', rotation: '30deg' },
+                
+                // Top branches
+                { left: '270px', bottom: '340px', width: '40px', height: '3px', rotation: '-25deg' },
+                { left: '330px', bottom: '340px', width: '40px', height: '3px', rotation: '25deg' },
+            ];
+
+            branchData.forEach((data, index) => {
+                setTimeout(() => {
+                    const branch = document.createElement('div');
+                    branch.className = 'branch';
+                    branch.style.left = data.left;
+                    branch.style.bottom = data.bottom;
+                    branch.style.width = data.width;
+                    branch.style.height = data.height;
+                    branch.style.transform = `rotate(${data.rotation})`;
+                    branchesContainer.appendChild(branch);
+                    
+                    setTimeout(() => branch.classList.add('grow'), 10);
+                }, index * 50);
+            });
+        }
+
+        function createHeartShapedLeaves() {
+            const leavesContainer = document.getElementById('leaves');
+            const numLeaves = 180;
+            
+            for (let i = 0; i < numLeaves; i++) {
+                const leaf = document.createElement('div');
+                leaf.className = 'leaf';
+                
+                // Heart shape formula
+                const t = (i / numLeaves) * 2 * Math.PI;
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                
+                const scale = 12;
+                const centerX = 300;
+                const centerY = 200;
+                
+                const randomOffset = (Math.random() - 0.5) * 30;
+                const randomOffsetY = (Math.random() - 0.5) * 30;
+                
+                leaf.style.left = (centerX + x * scale + randomOffset) + 'px';
+                leaf.style.top = (centerY + y * scale + randomOffsetY) + 'px';
+                leaf.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                const rotation = Math.random() * 360;
+                leaf.style.transform = `rotate(${rotation}deg)`;
+                
+                leavesContainer.appendChild(leaf);
+                
+                // Animate leaves appearing
+                setTimeout(() => {
+                    leaf.classList.add('show');
+                }, i * 10);
+            }
+        }
+
+        function displayMessages() {
+            messages.forEach((msg) => {
+                setTimeout(() => {
+                    const line = document.createElement('div');
+                    line.className = 'message-line';
+                    line.textContent = msg.text;
+                    messagesContainer.appendChild(line);
+                    
+                    setTimeout(() => line.classList.add('show'), 10);
+                }, msg.delay);
+            });
+        }
+    </script>
+</body>
+</html>
+
